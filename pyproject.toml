@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "naukri-automation"
+version = "0.1.0"
+description = "Personal Naukri job-application automation using Playwright."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "playwright",
+    "python-dotenv",
+    "yagmail",
+]
+
+[project.scripts]
+naukri-automation = "naukri_automation.apply_jobs:main"
+naukri-save-auth = "naukri_automation.save_auth:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

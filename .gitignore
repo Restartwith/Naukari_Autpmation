@@ -5,3 +5,10 @@ application_profile.json
 resume.pdf
 logs/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+.env.*
+!.env.example

@@ -1,8 +1,8 @@
 $ErrorActionPreference = "Stop"
 
-$projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $pythonPath = Join-Path $projectRoot ".venv\Scripts\python.exe"
-$scriptPath = Join-Path $projectRoot "apply_jobs.py"
+$scriptPath = Join-Path $projectRoot "src\naukri_automation\apply_jobs.py"
 
 if (-not (Test-Path -LiteralPath $pythonPath -PathType Leaf)) {
     throw "Python environment not found: $pythonPath"

@@ -12,13 +12,16 @@ from playwright.sync_api import Locator, Page, sync_playwright
 import yagmail
 
 
-load_dotenv()
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(PROJECT_ROOT / ".env")
 EMAIL_USER = os.getenv("EMAIL_USER")
 EMAIL_PASS = os.getenv("EMAIL_PASS")
 RECOMMENDED_JOBS_URL = "https://www.naukri.com/mnjuser/recommendedjobs"
 JOB_SOURCE_TABS = ("Applies", "Profile", "Preferences", "You might like")
-APPLICATION_PROFILE_PATH = Path("application_profile.json")
-RESUME_PATH = Path("resume.pdf")
+APPLICATION_PROFILE_PATH = PROJECT_ROOT / "application_profile.json"
+AUTH_STATE_PATH = PROJECT_ROOT / "auth.json"
+RESUME_PATH = PROJECT_ROOT / "resume.pdf"
+LOG_PATH = PROJECT_ROOT / "logs" / "applied_jobs.csv"
 
 
 def send_email(applied_count: int) -> None:
@@ -31,8 +34,8 @@ def send_email(applied_count: int) -> None:
 
 
 def log_applied_jobs(count: int) -> None:
-    os.makedirs("logs", exist_ok=True)
-    with open("logs/applied_jobs.csv", "a", newline="", encoding="utf-8") as file:
+    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with LOG_PATH.open("a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
         writer.writerow([datetime.now().strftime("%Y-%m-%d %H:%M"), count])
 
@@ -628,7 +631,7 @@ def apply_jobs() -> int:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=False)
         try:
-            context = browser.new_context(storage_state="auth.json")
+            context = browser.new_context(storage_state=str(AUTH_STATE_PATH))
             page = context.new_page()
             applied_count = apply_in_section(
                 page, RECOMMENDED_JOBS_URL, answers, recruiter_answers
@@ -639,7 +642,11 @@ def apply_jobs() -> int:
             browser.close()
 
 
-if __name__ == "__main__":
+def main() -> None:
     count = apply_jobs()
     send_email(count)
     print(f"Finished. Confirmed applications: {count}.")
+
+
+if __name__ == "__main__":
+    main()
