@@ -67,6 +67,20 @@ With the virtual environment and dependencies set up, run
 12:00 PM, and 4:00 PM. The scheduled task uses the current Windows user's
 interactive session and the project's `.venv`.
 
+Pause future scheduled runs with:
+
+```powershell
+.\scripts\setup_daily_schedule.ps1 -Mode Disable
+```
+
+Resume them with:
+
+```powershell
+.\scripts\setup_daily_schedule.ps1 -Mode Enable
+```
+
+Run the script without `-Mode` to install or update the schedule. Disabling the task also stops an active scheduled run.
+
 ## Private local files
 
 `.env`, `auth.json`, `application_profile.json`, `resume.pdf`, `.venv/`, and

@@ -1,4 +1,35 @@
+param(
+    [ValidateSet("Install", "Disable", "Enable")]
+    [string]$Mode = "Install"
+)
+
 $ErrorActionPreference = "Stop"
+$taskName = "Naukri Recommended Jobs Auto Apply"
+
+if ($Mode -in @("Disable", "Enable")) {
+    $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+    if (-not $task) {
+        throw "Scheduled task not found: $taskName. Run this script without -Mode to install it first."
+    }
+
+    if ($Mode -eq "Disable") {
+        Disable-ScheduledTask -TaskName $taskName | Out-Null
+        $task = Get-ScheduledTask -TaskName $taskName
+        if ($task.State -eq "Running") {
+            Stop-ScheduledTask -TaskName $taskName
+            Write-Output "Scheduled runs disabled and the active task was stopped."
+        }
+        else {
+            Write-Output "Scheduled runs disabled. No active task needed stopping."
+        }
+        Write-Output "Re-enable scheduled runs with -Mode Enable."
+    }
+    else {
+        Enable-ScheduledTask -TaskName $taskName | Out-Null
+        Write-Output "Scheduled runs enabled."
+    }
+    return
+}
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $pythonPath = Join-Path $projectRoot ".venv\Scripts\python.exe"
@@ -27,7 +58,7 @@ $principal = New-ScheduledTaskPrincipal `
     -RunLevel Limited
 
 Register-ScheduledTask `
-    -TaskName "Naukri Recommended Jobs Auto Apply" `
+    -TaskName $taskName `
     -Description "Processes Naukri job recommendation tabs three times daily." `
     -Action $action `
     -Trigger $triggers `
