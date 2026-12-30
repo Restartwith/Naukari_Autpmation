@@ -1,0 +1,7 @@
+.env
+.venv/
+auth.json
+application_profile.json
+resume.pdf
+logs/
+__pycache__/
